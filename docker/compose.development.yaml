@@ -1,0 +1,52 @@
+services:
+  backend:
+    build:
+      context: ../backend
+      dockerfile: Dockerfile.dev
+    environment:
+      - BACKEND_PORT=3847
+      - MONGO_URI=mongodb://root:example@mongo:27017/shop?authSource=admin
+      - MONGO_DATABASE=shop
+      - NODE_ENV=development
+    volumes:
+      - ../backend/src:/app/src
+      - /app/node_modules
+    networks:
+      - private_network
+    depends_on:
+      - mongo
+
+  gateway:
+    build:
+      context: ../gateway
+      dockerfile: Dockerfile.dev
+    ports:
+      - "5921:5921" # Exposed to host
+    environment:
+      - GATEWAY_PORT=5921
+      - BACKEND_URL=http://backend:3847
+      - NODE_ENV=development
+    volumes:
+      - ../gateway/src:/app/src
+      - /app/node_modules
+    networks:
+      - private_network
+    depends_on:
+      - backend
+
+  mongo:
+    image: mongo:6.0
+    environment:
+      - MONGO_INITDB_ROOT_USERNAME=root
+      - MONGO_INITDB_ROOT_PASSWORD=example
+    volumes:
+      - mongo_data:/data/db
+    networks:
+      - private_network
+
+networks:
+  private_network:
+    driver: bridge
+
+volumes:
+  mongo_data:

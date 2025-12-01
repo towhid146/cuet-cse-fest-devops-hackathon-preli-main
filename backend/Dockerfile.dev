@@ -1,0 +1,16 @@
+FROM node:20-alpine
+
+WORKDIR /app
+
+# Install all dependencies
+COPY package*.json ./
+RUN npm install
+
+# Copy source code (will be overridden by volume in compose, but good for fallback)
+COPY . .
+
+# Expose internal port
+EXPOSE 3847
+
+# Run the dev script: "tsx watch src/index.ts"
+CMD ["npm", "run", "dev"]

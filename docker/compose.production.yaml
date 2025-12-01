@@ -1,0 +1,49 @@
+services:
+  backend:
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
+    environment:
+      - BACKEND_PORT=3847
+      - MONGO_URI=${MONGO_URI}
+      - MONGO_DATABASE=${MONGO_DATABASE}
+      - NODE_ENV=production
+    networks:
+      - private_network
+    depends_on:
+      - mongo
+    restart: always
+
+  gateway:
+    build:
+      context: ../gateway
+      dockerfile: Dockerfile
+    ports:
+      - "5921:5921" # Only Gateway exposed
+    environment:
+      - GATEWAY_PORT=5921
+      - BACKEND_URL=http://backend:3847
+      - NODE_ENV=production
+    networks:
+      - private_network
+    depends_on:
+      - backend
+    restart: always
+
+  mongo:
+    image: mongo:6.0
+    environment:
+      - MONGO_INITDB_ROOT_USERNAME=${MONGO_INITDB_ROOT_USERNAME}
+      - MONGO_INITDB_ROOT_PASSWORD=${MONGO_INITDB_ROOT_PASSWORD}
+    volumes:
+      - mongo_prod_data:/data/db
+    networks:
+      - private_network
+    restart: always
+
+networks:
+  private_network:
+    driver: bridge
+
+volumes:
+  mongo_prod_data:
